@@ -9,7 +9,10 @@ public static class MigrationManager
     {
         using var scope = host.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<TContext>();
-        context.Database.Migrate();
+        if (context.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            context.Database.EnsureCreated();
+        else
+            context.Database.Migrate();
         return host;
     }
 }

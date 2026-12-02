@@ -9,15 +9,29 @@ using TournamentService.Infrastructure.EntityFramework.RepositoriesEF;
 using TournamentService.WebHost.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "PostgreSQL";
+var usesSqlite = string.Equals(databaseProvider, "SQLite", StringComparison.OrdinalIgnoreCase);
+var usesPostgreSql = string.Equals(databaseProvider, "PostgreSQL", StringComparison.OrdinalIgnoreCase);
 var connectionString = builder.Configuration.GetConnectionString(nameof(ApplicationDbContext));
 
-if (string.IsNullOrWhiteSpace(connectionString))
+if (!usesSqlite && !usesPostgreSql)
+{
+    throw new InvalidOperationException(
+        $"Database provider '{databaseProvider}' is not supported. Use SQLite or PostgreSQL.");
+}
+
+if (usesPostgreSql && string.IsNullOrWhiteSpace(connectionString))
 {
     builder.Configuration.AddJsonFile(
         Path.Combine("..", "NotificationService.WebHost", "appsettings.json"),
         optional: true,
         reloadOnChange: true);
     connectionString = builder.Configuration.GetConnectionString(nameof(ApplicationDbContext));
+}
+
+if (usesSqlite && string.IsNullOrWhiteSpace(connectionString))
+{
+    connectionString = "Data Source=tournamentservice-dev.db";
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -27,9 +41,17 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+    if (usesSqlite)
+    {
+        options.UseSqlite(connectionString);
+        return;
+    }
+
     options.UseNpgsql(
         connectionString,
-        npgsql => npgsql.MigrationsAssembly("TournamentService.Infrastructure.EntityFramework")));
+        npgsql => npgsql.MigrationsAssembly("TournamentService.Infrastructure.EntityFramework"));
+});
 
 builder.Services.AddAutoMapper(configuration =>
     configuration.AddProfile<ApplicationProfile>());
@@ -43,6 +65,15 @@ builder.Services.AddScoped<IBracketApplicationService, BracketApplicationService
 
 builder.Services.AddControllers();
 builder.Services.AddAuthorization();
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:5173"];
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -63,6 +94,7 @@ if (app.Environment.IsDevelopment())
     app.MapGet("/", () => Results.Redirect("/swagger"));
 }
 
+app.UseCors("Frontend");
 app.UseAuthorization();
 app.MapControllers();
 app.MigrateDatabase<ApplicationDbContext>();
