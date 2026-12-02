@@ -1,0 +1,12 @@
+.git
+frontend/
+tg bot/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/TestResults/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/.env*

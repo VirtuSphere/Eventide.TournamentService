@@ -66,3 +66,16 @@ HTTPS, API также должен быть доступен по HTTPS: бра�
 API сейчас не использует аутентификацию. CORS ограничивает браузерные origin, но не
 защищает API от прямых запросов; не публикуйте его в интернете без настройки
 аутентификации и сетевой защиты.
+
+## Развёртывание API в Render через Docker
+
+В настройках Render укажите корень репозитория в **Root Directory** (оставьте поле
+пустым) и `TournamentService/TournamentService.WebHost/Dockerfile` в **Dockerfile Path**.
+Dockerfile запускает API на порту из переменной `PORT` и по умолчанию использует SQLite
+в `/tmp/tournamentservice.db` для тестов. На бесплатном тарифе этот файл не является
+постоянным хранилищем: данные могут пропасть при перезапуске или повторном развёртывании.
+
+После публикации фронтенда задайте в Render переменную `Cors__AllowedOrigins__0` со
+значением origin фронтенда, например `https://имя-фронтенда.onrender.com`.
+Для постоянного хранения данных переключите `Database__Provider` на `PostgreSQL` и
+задайте `ConnectionStrings__ApplicationDbContext` со строкой подключения к PostgreSQL.
