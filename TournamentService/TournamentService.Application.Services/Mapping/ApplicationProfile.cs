@@ -17,11 +17,11 @@ public class ApplicationProfile : Profile
 
         CreateMap<Tournament, TournamentModel>()
             .ForMember(dest => dest.OrganizerId, opt => opt.MapFrom(src => src.Organizer.Id))
-            .ForMember(dest => dest.TournamentName, opt => opt.MapFrom(src => src.TournamentName.Value))
-            .ForMember(dest => dest.Game, opt => opt.MapFrom(src => src.Game.Value))
-            .ForMember(dest => dest.MaxTeams, opt => opt.MapFrom(src => src.MaxTeams.Value))
-            .ForMember(dest => dest.PrizePool, opt => opt.MapFrom(src => src.PrizePool.Value))
             .ForMember(dest => dest.BracketId, opt => opt.MapFrom(src => src.Bracket.Id))
-            .ForMember(dest => dest.RegisteredTeamsCount, opt => opt.MapFrom(src => src.RegisteredTeamsCount.Value));
+            .ForCtorParam("TournamentName", opt => opt.MapFrom(src => src.TournamentName.Value))
+            .ForCtorParam("Game", opt => opt.MapFrom(src => src.Game.Value))
+            .ForCtorParam("MaxTeams", opt => opt.MapFrom(src => src.MaxTeams.Value))
+            .ForCtorParam("PrizePool", opt => opt.MapFrom(src => src.PrizePool.Value))
+            .ForCtorParam("RegisteredTeamsCount", opt => opt.MapFrom(src => src.RegisteredTeamsCount.Value));
     }
 }

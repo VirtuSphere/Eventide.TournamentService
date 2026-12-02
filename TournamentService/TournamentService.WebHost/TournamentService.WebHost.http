@@ -1,0 +1,102 @@
+@baseUrl = https://localhost:30405
+@organizerId = 00000000-0000-0000-0000-000000000001
+@tournamentId = 00000000-0000-0000-0000-000000000003
+
+### List organizers
+GET {{baseUrl}}/api/organizers
+
+### Find organizer by ID
+GET {{baseUrl}}/api/organizers/{{organizerId}}
+
+### Find organizer by username
+GET {{baseUrl}}/api/organizers/by-username/example
+
+### Create organizer
+POST {{baseUrl}}/api/organizers
+Content-Type: application/json
+
+{
+  "userName": "example"
+}
+
+### Update organizer
+PUT {{baseUrl}}/api/organizers/{{organizerId}}
+Content-Type: application/json
+
+{
+  "userName": "updated-example"
+}
+
+### Delete organizer
+DELETE {{baseUrl}}/api/organizers/{{organizerId}}
+
+### List brackets
+GET {{baseUrl}}/api/brackets
+
+### Create bracket
+# @name createBracket
+POST {{baseUrl}}/api/brackets
+
+### Update bracket
+PUT {{baseUrl}}/api/brackets/{{createBracket.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "id": "{{createBracket.response.body.$.id}}"
+}
+
+### Find created bracket by ID
+GET {{baseUrl}}/api/brackets/{{createBracket.response.body.$.id}}
+
+### Delete bracket
+DELETE {{baseUrl}}/api/brackets/{{createBracket.response.body.$.id}}
+
+### List tournaments
+GET {{baseUrl}}/api/tournaments
+
+### Find tournament by ID
+GET {{baseUrl}}/api/tournaments/{{tournamentId}}
+
+### Create tournament
+POST {{baseUrl}}/api/tournaments
+Content-Type: application/json
+
+{
+  "organizerId": "{{organizerId}}",
+  "tournamentName": "Example Cup",
+  "game": "Example Game",
+  "startDate": "2027-01-01T10:00:00",
+  "endDate": "2027-01-02T18:00:00",
+  "tournamentFormat": 0,
+  "maxTeams": 16,
+  "prizePool": 1000,
+  "bracketId": "{{createBracket.response.body.$.id}}"
+}
+
+### Update tournament
+PUT {{baseUrl}}/api/tournaments/{{tournamentId}}
+Content-Type: application/json
+
+{
+  "id": "{{tournamentId}}",
+  "organizerId": "{{organizerId}}",
+  "tournamentName": "Updated Cup",
+  "game": "Example Game",
+  "startDate": "2027-01-01T10:00:00",
+  "endDate": "2027-01-02T18:00:00",
+  "status": 0,
+  "tournamentFormat": 0,
+  "maxTeams": 16,
+  "prizePool": 1000,
+  "bracketId": "{{createBracket.response.body.$.id}}",
+  "registeredTeamsCount": 0
+}
+
+### Register a team
+POST {{baseUrl}}/api/tournaments/{{tournamentId}}/teams/register
+
+### Unregister a team
+POST {{baseUrl}}/api/tournaments/{{tournamentId}}/teams/unregister
+
+### Delete tournament
+DELETE {{baseUrl}}/api/tournaments/{{tournamentId}}

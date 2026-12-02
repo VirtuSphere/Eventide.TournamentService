@@ -64,7 +64,10 @@ obj/Debug/net8.0/
  .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
  TournamentService.Domain.Repositories.Abstractions.AssemblyInfo.cs
  TournamentService.Domain.Repositories.Abstractions.GlobalUsings.g.cs
-Repositories/IOrganizerRepository.cs
+Repositories/
+ IBracketRepository.cs
+ IOrganizerRepository.cs
+ ITournamentRepository.cs
 
 [frameworkPacks]
 Microsoft.NETCore.App.Ref

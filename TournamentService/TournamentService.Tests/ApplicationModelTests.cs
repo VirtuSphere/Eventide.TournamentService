@@ -19,11 +19,11 @@ public sealed class ApplicationModelTests
     }
 
     [Fact]
-    public void Bracket_models_keep_id()
+    public void Bracket_create_model_does_not_require_an_id()
     {
         var id = Guid.NewGuid();
 
-        Assert.Equal(id, new CreateBracketModel(id).Id);
+        Assert.NotNull(new CreateBracketModel());
         Assert.Equal(id, new BracketModel(id).Id);
     }
 

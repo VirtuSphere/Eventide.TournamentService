@@ -66,14 +66,18 @@ Configuration/
 Migrations/
  20260513225701_init.cs
  20260513225701_init.Designer.cs
+ 20261124120000_CreateMissingTables.cs
+ 20261124123000_RepairTournamentSchema.cs
  ApplicationDbContextModelSnapshot.cs
 obj/Debug/net8.0/
  .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
  TournamentService.Infrastructure.EntityFramework.AssemblyInfo.cs
  TournamentService.Infrastructure.EntityFramework.GlobalUsings.g.cs
 RepositoriesEF/
+ BracketRepository.cs
  EFRepository.cs
  OrganizerRepository.cs
+ TournamentRepository.cs
 ApplicationDbContext.cs
 
 [frameworkPacks]
