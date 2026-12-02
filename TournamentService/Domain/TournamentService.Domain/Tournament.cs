@@ -114,6 +114,12 @@ public class Tournament : Entity<Guid>
         return true;
     }
 
+    public void OpenRegistration()
+    {
+        ValidateStatusTransition(this, Status, TournamentStatus.RegistrationOpen);
+        Status = TournamentStatus.RegistrationOpen;
+    }
+
     public bool UnregisterTeam()
     {
         if (RegisteredTeamsCount.Value == 0)

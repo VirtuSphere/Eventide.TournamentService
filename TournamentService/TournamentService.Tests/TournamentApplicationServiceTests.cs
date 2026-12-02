@@ -54,6 +54,7 @@ public sealed class TournamentApplicationServiceTests
         Assert.Equal(fixture.Organizer.Id, created.OrganizerId);
         Assert.Equal(fixture.Bracket.Id, created.BracketId);
         Assert.Equal("Autumn Cup", created.TournamentName);
+        Assert.Equal(TournamentStatus.RegistrationOpen, created.Status);
         Assert.Single(fixture.Tournaments.Items);
     }
 
@@ -101,19 +102,17 @@ public sealed class TournamentApplicationServiceTests
     }
 
     [Fact]
-    public async Task RegisterTeamAsync_rejects_missing_or_closed_tournament_and_updates_open_tournament()
+    public async Task RegisterTeamAsync_accepts_new_tournaments_and_rejects_closed_tournaments()
     {
         var fixture = await Fixture.CreateAsync();
         var created = await fixture.CreateTournamentAsync();
 
         Assert.False(await fixture.Service.RegisterTeamAsync(Guid.NewGuid()));
-        Assert.False(await fixture.Service.RegisterTeamAsync(created.Id));
-        Assert.Equal(0, fixture.Tournaments.UpdateCount);
-
-        await fixture.Service.UpdateModelAsync(created with { Status = TournamentStatus.RegistrationOpen });
-
         Assert.True(await fixture.Service.RegisterTeamAsync(created.Id));
         Assert.Equal((byte)1, (await fixture.Service.GetModelByIdAsync(created.Id))!.RegisteredTeamsCount);
+
+        await fixture.Service.UpdateModelAsync(created with { Status = TournamentStatus.RegistrationClosed });
+        Assert.False(await fixture.Service.RegisterTeamAsync(created.Id));
         Assert.Equal(2, fixture.Tournaments.UpdateCount);
     }
 

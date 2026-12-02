@@ -39,6 +39,7 @@ public sealed class TournamentApplicationService(
             new Money(information.PrizePool),
             bracket);
 
+        tournament.OpenRegistration();
         await tournamentRepository.AddAsync(tournament, cancellationToken);
         return mapper.Map<TournamentModel>(tournament);
     }
